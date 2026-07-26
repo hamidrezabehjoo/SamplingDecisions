@@ -1,9 +1,5 @@
 # DecisionFlow — clean reference implementation
 
-Exact sequential sampling from an Ising Gibbs distribution
-`p(σ) ∝ exp(-E(σ))` via the Decision Flow (DF) correction of a proposal
-prior (paper: *Decision Flow*, Behjoo, Chertkov & Ahn).
-
 This package consolidates and supersedes the legacy scripts
 (`alg1_sample.py`, `alg1_sweep.py`, `alg1_sweep_with_lbp.py`,
 `analytic_df*.py`, `df_*.py`, `*_ising.py`, `priors.py`). See
