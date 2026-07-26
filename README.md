@@ -65,20 +65,17 @@ python experiments/run_sk_sweep.py
 ## Key facts that must be respected
 
 1. **Importance weights are `log w = -E(σ) - log π_T(σ)`** — mind the sign
-   of the energy (the legacy `generate_prior_paths` had it flipped; see the
-   review report).
+   of the energy.
 2. **LBP requires a fixed node order shared by prior and sampler.** The
    weight identity w(σ) = ∏ 2 cosh(h_loc) is only valid along the
-   generation order; `alg1_sample(..., order=prior.order)` enforces it.
-3. For PLP priors the exact DF limit is **prior-independent** (q cancels in
-   Eq. (4), Appendix B/C); the proposal only sets the finite-K variance.
+   generation order.
+3. For PLP priors the exact DF limit is **prior-independent**; the proposal only sets the finite-K variance.
    Measured ESS/K: LBP 0.88/0.77/0.59, BP ≈ uniform ≈ 0.09/0.005-0.02,
    MF ≈ 3·10⁻⁴–6·10⁻⁴ on the 3×3/4×4/5×5 instances — naive MF marginals
    are overconfident and make the worst proposal, and all product priors
    degrade with N while LBP holds up.
 4. `alg1_sample` aggregates duplicate paths (exact identity) and tracks the
-   residual weight (one gemv per node-step): ~200× faster than the legacy
-   vectorized sampler.
+   residual weight.
 5. If no active prior path survives conditioning (IS starvation), the
    sampler falls back to exact child weights (`enum`, small N), or to the
    local Gibbs conditional (`on_starvation="local_gibbs"`, any N; biased at
