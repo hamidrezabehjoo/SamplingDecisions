@@ -1,6 +1,6 @@
 """
 Metropolis–Hastings baseline (single-spin-flip, random site order per sweep).
-One "sweep" = N single-flip proposals, matching the legacy reference.
+One "sweep" = N single-flip proposals.
 """
 from __future__ import annotations
 

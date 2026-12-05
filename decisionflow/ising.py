@@ -51,11 +51,11 @@ class IsingModel:
 
     @classmethod
     def grid(cls, n, m, J0=0.3, dJ=0.2, h_scale=0.1, seed=42):
-        """Ferromagnetic grid, reproduces the legacy `create_ising_params`.
+        """Ferromagnetic grid with uniform disorder.
 
         h_i ~ U[-h_scale, h_scale];  J_ij = J0 + U[0, dJ] on nearest-neighbor
-        edges of an n x m lattice (rng draws in legacy order: all h first,
-        then edges row-major, horizontal before vertical at each cell).
+        edges of an n x m lattice (rng draws all h first, then edges
+        row-major, horizontal before vertical at each cell).
         """
         rng = np.random.default_rng(seed)
         N = n * m
@@ -92,7 +92,7 @@ class IsingModel:
 
     @classmethod
     def random_dense(cls, N, scale=0.3, seed=42):
-        """Fully connected symmetric Gaussian J (legacy alg1_sample.py setup)."""
+        """Fully connected symmetric Gaussian J."""
         rng = np.random.default_rng(seed)
         J = rng.normal(0.0, scale, size=(N, N))
         J = 0.5 * (J + J.T)

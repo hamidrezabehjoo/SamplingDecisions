@@ -1,6 +1,5 @@
 # ================================================================
 # Algorithm 1 (finite K prior paths): S = K sweep.
-# Corrected re-implementation of the legacy alg1_sk_sweep experiment.
 #
 #   - Methods: Uniform / MF / BP / LBP priors with Algorithm 1,
 #     plus Exact (K = infinity) and MCMC references.
@@ -10,9 +9,8 @@
 #   N <= 16 : Enumeration       -> exact fallback on IS starvation
 #   N >  16 : ExactReference    -> local-Gibbs fallback (approximate, counted)
 #
-# Usage:  python experiments/run_sk_sweep.py          (3x3 default)
-#         python experiments/run_4x4.py               (4x4)
-#         python experiments/run_5x5.py               (5x5)
+# Usage:  python experiments/run_5x5.py    (5x5, paper configuration)
+#         python experiments/run_sk_sweep.py    (3x3 smoke test)
 # ================================================================
 import os
 import sys
@@ -43,8 +41,8 @@ CONFIG = dict(
     n_seeds=3,
     S_ref=5000,                              # sample size for references
     chunk=1000,
-    out_png="alg1_sk_sweep_corrected.png",
-    out_csv="alg1_sk_sweep_corrected.csv",
+    out_png="alg1_sk_sweep.png",
+    out_csv="alg1_sk_sweep.csv",
 )
 
 METHODS = ["Uniform-Alg1", "MF-Alg1", "BP-Alg1", "LBP-Alg1", "Exact-DF", "MCMC"]
