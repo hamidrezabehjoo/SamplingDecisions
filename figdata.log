@@ -1,0 +1,11 @@
+nohup: ignoring input
+=== figdata/sweep_5x5.csv ===
+Ising 5x5  N=25  configs=33554432  ref=ExactReference (36s)
+Prior delta1:  MF=7.6770  BP=0.9912
+
+Pre-computing Exact-DF and MCMC references (3 seeds, S=5000) ...
+
+Running Algorithm 1 (S=K sweep)  n_seeds=3
+    K=S        Uni D1         MF D1         BP D1        LBP D1    time
+   1000        3.0475        5.2293        3.1482        0.4658      2s   starved:[0, 0, 0, 0]
+   5000        3.4495        4.4165        2.7998        0.3156     24s   starved:[0, 0, 0, 0]

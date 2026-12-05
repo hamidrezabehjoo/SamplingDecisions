@@ -176,7 +176,7 @@ def get_reference(model, grid, args, cache):
     if os.path.exists(cache):
         z = np.load(cache)
         return _Ref(z["mag"], z["corr"], float(z["logZ"]) if z["logZ"] else None)
-    if grid <= 5:
+    if model.N <= 26:
         t0 = time.time()
         ref = ExactReference(model)               # bit-level 2^25, ~1-2 min
         mag, corr, logZ = ref.mag, ref.corr, ref.logZ
@@ -235,7 +235,8 @@ def run_arm(model, ref, arm, beta, K, S, seed, chunk):
 # ---------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--grid", type=int, default=5, choices=[3, 5, 10])
+    ap.add_argument("--grid", type=int, default=5,
+                    help="linear grid size (any int; N=grid^2, exact ref if N<=26)")
     ap.add_argument("--K", type=int, default=20000)
     ap.add_argument("--S", type=int, default=20000)
     ap.add_argument("--seeds", type=int, default=3)
