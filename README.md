@@ -1,5 +1,10 @@
 # DecisionFlow — clean reference implementation
 
+Exact sequential sampling from an Ising Gibbs distribution
+`p(σ) ∝ exp(-E(σ))` via the Decision Flow (DF) correction of a proposal
+prior (paper: *Decision Flow: A Discrete Schrödinger Bridge for Exact
+Sequential Sampling*, Behjoo, Chertkov & Ahn).
+
 This package consolidates and supersedes the legacy scripts
 (`alg1_sample.py`, `alg1_sweep.py`, `alg1_sweep_with_lbp.py`,
 `analytic_df*.py`, `df_*.py`, `*_ising.py`, `priors.py`). See
@@ -16,9 +21,34 @@ decisionflow/
     mcmc.py      single-spin-flip Metropolis baseline (sweep units)
     metrics.py   Δ1, Δ2 (relative, paper Sec. 5), KL proxy (Eq. 23), NPLL (Eqs. 24–25)
 experiments/
-    run_sk_sweep.py   the S = K accuracy–effort sweep (2×2 figure + CSV)
+    run_sk_sweep.py         the S = K accuracy–effort sweep (2×2 figure + CSV)
+    run_ordering_study.py   Tier-1 ordering-policy experiment (see below)
+    run_10x10.py            N=100 vs checkerboard-MCMC reference
+    run_15x15_leaps.py      LEAPS-benchmark point (15x15, beta=0.4407)
+    mcmc_fast.py            vectorized checkerboard Metropolis (validated 5x5)
 tests/
     test_df.py        9 deterministic tests vs exact enumeration
+```
+
+## Ordering-policy experiment (Tier-1, `run_ordering_study.py`)
+
+Varies the revealing-order law ν of the LBP proposal with matched sampler
+order law: fixed canonical order vs uniform random vs |h_loc|-adaptive
+(p(a) ∝ exp(β·|h_loc_a|)). The energy-absorption identity is order-free —
+log w = Σ_t log 2 cosh(h_loc_t) along the realized order, and
+E_proposal[w] = Z for every ν (checked numerically against exact logZ).
+Pre-registered gate: ESS/K(best adaptive) / ESS/K(uniform) at 5×5,
+K = S = 2×10⁴; kill the ordering claim if < 2×.
+
+Single-seed preview at the gate point (exact 2^25 reference): uniform
+0.269, β=1 0.307, β=2 0.352, β=4 0.465, β=16 0.639 (2.37×, ALIVE),
+fixed canonical 0.589. Decisive 3-seed run:
+
+```bash
+python experiments/run_ordering_study.py --grid 5 --K 20000 --S 20000 \
+    --seeds 3 --betas 0 1 2 4 16 --out ordering_5x5
+python experiments/run_ordering_study.py --grid 10 --K 20000 --S 20000 \
+    --seeds 3 --betas 0 4 16 --out ordering_10x10   # MCMC reference
 ```
 
 ## Quickstart
@@ -65,17 +95,25 @@ python experiments/run_sk_sweep.py
 ## Key facts that must be respected
 
 1. **Importance weights are `log w = -E(σ) - log π_T(σ)`** — mind the sign
-   of the energy.
-2. **LBP requires a fixed node order shared by prior and sampler.** The
-   weight identity w(σ) = ∏ 2 cosh(h_loc) is only valid along the
-   generation order.
-3. For PLP priors the exact DF limit is **prior-independent**; the proposal only sets the finite-K variance.
+   of the energy (the legacy `generate_prior_paths` had it flipped; see the
+   review report).
+2. **LBP weight identity is order-free.** w(path) = ∏_t 2 cosh(h_loc_t)
+   holds along ANY visiting order (each edge is counted once, when its
+   later endpoint is assigned), provided the route law matches the
+   proposal's order law — then the node-selection probabilities cancel in
+   the weight and E_proposal[w] = Z exactly (numerically verified, all
+   arms, N=25). `LocalBoltzmannPrior` implements the fixed-order case
+   (`alg1_sample(..., order=prior.order)`); `run_ordering_study.py`
+   implements random/adaptive order laws on both proposal and sampler.
+3. For PLP priors the exact DF limit is **prior-independent** (q cancels in
+   Eq. (4), Appendix B/C); the proposal only sets the finite-K variance.
    Measured ESS/K: LBP 0.88/0.77/0.59, BP ≈ uniform ≈ 0.09/0.005-0.02,
    MF ≈ 3·10⁻⁴–6·10⁻⁴ on the 3×3/4×4/5×5 instances — naive MF marginals
    are overconfident and make the worst proposal, and all product priors
    degrade with N while LBP holds up.
 4. `alg1_sample` aggregates duplicate paths (exact identity) and tracks the
-   residual weight.
+   residual weight (one gemv per node-step): ~200× faster than the legacy
+   vectorized sampler.
 5. If no active prior path survives conditioning (IS starvation), the
    sampler falls back to exact child weights (`enum`, small N), or to the
    local Gibbs conditional (`on_starvation="local_gibbs"`, any N; biased at
